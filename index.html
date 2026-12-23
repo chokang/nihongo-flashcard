@@ -843,5 +843,116 @@ const s=getSession();
 if(s)startApp(s);else $('#login').hidden=false;
 })();
 </script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAkO7ixGKs_k8eF_zkbMMwnbpOrx4zIYgU",
+  authDomain: "nihongo-flashcard-b6f8b.firebaseapp.com",
+  projectId: "nihongo-flashcard-b6f8b",
+  storageBucket: "nihongo-flashcard-b6f8b.firebasestorage.app",
+  messagingSenderId: "82809981117",
+  appId: "1:82809981117:web:eabaea3c0fd23612f78fd4"
+};
+
+// ⚠️ เปลี่ยนเป็นชื่อ key ที่แอปเดิมใช้เก็บข้อมูลใน localStorage
+const STORAGE_KEY  = "REPLACE_WITH_YOUR_KEY";
+const LOCAL_TS_KEY = STORAGE_KEY + "_cloudUpdatedAt";
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+let currentUser = null;
+let saveTimer = null;
+
+const dataRef = () => doc(db, "users", currentUser.uid, "data", "main");
+
+// ---------- Login / Logout ----------
+window.fbLogin = async () => {
+  try {
+    await signInWithPopup(auth, new GoogleAuthProvider());
+  } catch (e) {
+    console.error(e);
+    alert("ล็อกอินไม่สำเร็จ: " + (e.code || e.message));
+  }
+};
+window.fbLogout = () => signOut(auth);
+
+// ---------- อัปโหลดขึ้นคลาวด์ ----------
+async function pushToCloud() {
+  if (!currentUser) return;
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return;
+  const ts = Date.now();
+  try {
+    await setDoc(dataRef(), { json: raw, updatedAt: ts });
+    localStorage.setItem(LOCAL_TS_KEY, String(ts));
+  } catch (e) {
+    console.warn("sync ไม่สำเร็จ (อาจออฟไลน์)", e);
+  }
+}
+
+// เรียกฟังก์ชันนี้ทุกครั้งหลังแอปบันทึกลง localStorage (หน่วง 2.5 วินาที)
+window.fbScheduleSave = () => {
+  if (!currentUser) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(pushToCloud, 2500);
+};
+
+// ---------- ดึงจากคลาวด์ตอนล็อกอิน ----------
+async function syncOnLogin() {
+  try {
+    const snap = await getDoc(dataRef());
+    const localRaw = localStorage.getItem(STORAGE_KEY);
+    const localTs  = Number(localStorage.getItem(LOCAL_TS_KEY) || 0);
+
+    if (!snap.exists()) {            // คลาวด์ยังว่าง → อัปข้อมูลในเครื่องขึ้นไป
+      await pushToCloud();
+      return;
+    }
+    const cloud = snap.data();
+    if (!localRaw) {                 // เครื่องนี้ยังไม่มีข้อมูล → ใช้ของคลาวด์
+      applyCloud(cloud);
+      return;
+    }
+    if (localRaw === cloud.json) {   // เหมือนกันแล้ว
+      localStorage.setItem(LOCAL_TS_KEY, String(cloud.updatedAt));
+      return;
+    }
+    if (cloud.updatedAt > localTs) { // คลาวด์ใหม่กว่า → ถามผู้ใช้
+      const useCloud = confirm(
+        "พบข้อมูลบนคลาวด์ที่ต่างจากในเครื่อง\n\nOK = ใช้ข้อมูลบนคลาวด์\nCancel = ใช้ข้อมูลในเครื่อง (แล้วทับคลาวด์)"
+      );
+      if (useCloud) applyCloud(cloud); else await pushToCloud();
+    } else {
+      await pushToCloud();           // ในเครื่องใหม่กว่า → อัปขึ้นคลาวด์
+    }
+  } catch (e) {
+    console.warn("โหลดจากคลาวด์ไม่ได้ ใช้ข้อมูลในเครื่องต่อ", e);
+  }
+}
+
+function applyCloud(cloud) {
+  localStorage.setItem(STORAGE_KEY, cloud.json);
+  localStorage.setItem(LOCAL_TS_KEY, String(cloud.updatedAt));
+  location.reload();   // รีโหลดให้แอปอ่านข้อมูลใหม่
+}
+
+// ---------- สถานะผู้ใช้ ----------
+onAuthStateChanged(auth, async (user) => {
+  currentUser = user;
+  // ส่งข้อมูลผู้ใช้ให้ UI เอาไปแสดงผล (null = ยังไม่ล็อกอิน)
+  window.dispatchEvent(new CustomEvent("fb-auth", {
+    detail: user ? { name: user.displayName, email: user.email, photo: user.photoURL } : null
+  }));
+  if (user) await syncOnLogin();
+});
+</script>
+
 </body>
 </html>
