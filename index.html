@@ -1,856 +1,449 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nihongo Flashcard - 8bit</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashcard ญี่ปุ่น</title>
 <style>
-:root{
-  --bg:#0a1a4f; --bg2:#0f2a78; --panel:#e6f3ff; --panel2:#cfe6ff; --ink:#0a1a4f; --muted:#4a5f9a;
-  --pri:#2f6bff; --pri-d:#1a43b8; --acc:#5ad1ff; --ok:#16a864; --ng:#e8465a; --line:#0a1a4f;
-  --vs:1; --flip:.65s;
-  --ui:ui-monospace,"Courier New",Consolas,monospace;
-  --jp:"Noto Sans JP","Hiragino Sans","Yu Gothic","Meiryo","Noto Sans CJK JP",sans-serif;
-}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{
-  font-family:"Noto Sans Thai","Sarabun","Tahoma",system-ui,sans-serif;
-  color:var(--ink);line-height:1.5;min-height:100vh;
-  background-color:var(--bg);
-  background-image:
-    linear-gradient(rgba(90,209,255,.07) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(90,209,255,.07) 1px,transparent 1px);
-  background-size:16px 16px;
-}
-button,input,textarea,select{font:inherit;color:inherit}
-button{cursor:pointer}
-[hidden]{display:none!important}
-/* ฟุริงานะ: หน้าคำถาม / หน้าเฉลย(+รายการคำ) ตั้งค่าแยกกัน */
-body.hide-fur-q .face.front rt{display:none}
-body.hide-fur-a .face.back rt,
-body.hide-fur-a .vitem rt{display:none}
-body.noread .reading{display:none}
-rt{font-size:.5em;color:var(--pri-d);font-weight:500}
-.px{font-family:var(--ui);font-weight:800;letter-spacing:.04em;text-transform:uppercase}
-.jpf{font-family:var(--jp)}
-
-/* ---------- Pixel buttons ---------- */
-.btn{
-  font-family:var(--ui);font-weight:800;
-  border:4px solid var(--line);background:var(--pri);color:#fff;padding:8px 14px;border-radius:0;
-  box-shadow:4px 4px 0 var(--line);transition:none;position:relative;
-}
-.btn:hover{background:#4b82ff}
-.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--line)}
-.btn.ghost{background:#fff;color:var(--pri-d)}
-.btn.ghost:hover{background:var(--panel2)}
-.btn.on{background:var(--acc);color:var(--ink)}
-.btn.ok{background:var(--ok)}
-.btn.ng{background:var(--ng)}
-.btn.sm{padding:4px 9px;font-size:.82rem;border-width:3px;box-shadow:3px 3px 0 var(--line)}
-.btn.sm:active{transform:translate(3px,3px)}
-.btn.big{padding:12px 16px;font-size:1.05rem}
-.btn:disabled{opacity:.45}
-
-/* ---------- Panels ---------- */
-.panel,.stat,.vitem,.empty,.done,.login-card{
-  background:var(--panel);border:4px solid var(--line);box-shadow:6px 6px 0 var(--line);border-radius:0;
-}
-.panel{padding:16px;margin-bottom:18px}
-.panel h3{margin:0 0 10px;font-family:var(--ui);text-transform:uppercase;color:var(--pri-d);font-size:1rem}
-
-/* ---------- Login ---------- */
-#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-.login-card{width:100%;max-width:420px;padding:26px;text-align:center}
-.login-card h1{margin:0 0 6px;font-family:var(--ui);font-size:1.5rem;color:var(--pri-d);text-transform:uppercase;letter-spacing:.05em}
-.login-card .sub{margin:0 0 16px;color:var(--muted);font-size:.92rem}
-.login-card input[type=text]{
-  width:100%;padding:10px 12px;border:4px solid var(--line);border-radius:0;margin-bottom:10px;background:#fff
-}
-.login-card .btn{width:100%;margin-top:10px}
-.login-card label{display:flex;gap:8px;align-items:center;justify-content:center;font-size:.9rem;color:var(--muted);margin:6px 0}
-.google-g{display:inline-grid;place-items:center;width:22px;height:22px;background:#fff;color:#4285f4;font-weight:900;margin-right:8px;border:2px solid var(--line)}
-.note{font-size:.78rem;color:var(--muted);margin-top:16px}
-.logo{display:inline-grid;grid-template-columns:repeat(5,14px);gap:0;margin-bottom:12px}
-.logo i{width:14px;height:14px;background:var(--pri)}
-.logo i.o{background:transparent}.logo i.w{background:#fff}.logo i.a{background:var(--acc)}
-
-/* ---------- Header ---------- */
-header.top{position:sticky;top:0;z-index:10;background:var(--bg2);border-bottom:4px solid var(--acc)}
-.top-in{max-width:980px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{font-family:var(--ui);font-weight:900;color:#fff;font-size:1.1rem;text-transform:uppercase;letter-spacing:.06em}
-.brand b{color:var(--acc)}
-.spacer{flex:1}
-.user{display:flex;align-items:center;gap:8px;font-size:.9rem;color:#cfe6ff}
-.avatar{width:30px;height:30px;background:var(--acc);color:var(--ink);display:grid;place-items:center;font-family:var(--ui);font-weight:900;border:3px solid var(--line)}
-nav.tabs{max-width:980px;margin:0 auto;padding:0 16px 10px;display:flex;gap:8px;overflow-x:auto}
-nav.tabs button{
-  font-family:var(--ui);font-weight:800;border:3px solid var(--line);background:#fff;color:var(--pri-d);
-  padding:5px 12px;white-space:nowrap;border-radius:0;box-shadow:3px 3px 0 var(--line)
-}
-nav.tabs button.active{background:var(--acc);color:var(--ink)}
-main{max-width:860px;margin:0 auto;padding:22px 16px 70px}
-
-/* ---------- Study ---------- */
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.toolbar select{padding:6px 8px;border:3px solid var(--line);border-radius:0;background:#fff;font-weight:600}
-.sizectl{display:inline-flex;align-items:center;gap:6px;background:#fff;border:3px solid var(--line);padding:2px 6px;box-shadow:3px 3px 0 var(--line)}
-.sizectl span{font-family:var(--ui);font-weight:800;min-width:46px;text-align:center;font-size:.85rem}
-.sizectl .btn{box-shadow:none;border-width:2px;padding:0 9px}
-.sizectl .btn:active{transform:none}
-
-.hud{background:var(--bg2);border:4px solid var(--acc);padding:10px 12px;margin-bottom:16px;color:#fff}
-.bar{height:16px;background:#071440;border:3px solid var(--line);
-  background-image:repeating-linear-gradient(90deg,transparent 0 10px,rgba(0,0,0,.35) 10px 12px)}
-.bar>i{display:block;height:100%;background:var(--acc);width:0}
-.hudrow{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-family:var(--ui);font-weight:800;font-size:.85rem;gap:8px;flex-wrap:wrap}
-#msg{color:#ffe14d;min-height:1.2em}
-.level{display:inline-flex;gap:3px;align-items:center}
-.level i{width:12px;height:12px;background:#071440;border:2px solid var(--acc)}
-.level i.on{background:#ffe14d;border-color:#ffe14d}
-
-.scene{perspective:1400px;will-change:transform}
-.card{
-  display:grid;transform-style:preserve-3d;cursor:pointer;min-height:300px;
-  transition:transform var(--flip) cubic-bezier(.45,.05,.2,1);
-  will-change:transform;
-}
-.card.flipped{transform:rotateY(180deg)}
-.face{
-  grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;
-  background:var(--panel);border:4px solid var(--line);box-shadow:8px 8px 0 var(--line);border-radius:0;
-  padding:24px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;
-  transition:border-color .2s;
-}
-.face.back{transform:rotateY(180deg);background:#fff}
-.card.flash-ok .face{border-color:var(--ok)}
-.card.flash-ng .face{border-color:var(--ng)}
-@media (prefers-reduced-motion:reduce){
-  :root{--flip:.01s}
-}
-.big{font-family:var(--jp);font-weight:700;line-height:2;font-size:calc(3rem*var(--vs))}
-.big.sm{font-size:calc(2rem*var(--vs))}
-.big.th{font-family:inherit;font-size:calc(2rem*var(--vs))}
-.mean{font-size:1.5rem;font-weight:700;color:var(--pri-d)}
-.hint{color:var(--muted);font-size:.85rem}
-.reading{font-family:var(--jp);color:var(--muted)}
-.ex{margin-top:6px;padding:12px 14px;background:var(--panel);border:3px dashed var(--pri);width:100%;max-width:560px}
-.ex>div+div{margin-top:.9em}
-.ex .jp{font-family:var(--jp);font-size:calc(1.3rem*var(--vs));line-height:2.1;color:var(--ink)}
-.ex .reading{font-size:calc(1rem*var(--vs))}
-.ex .th{color:var(--ink);font-size:1rem}
-.wordread{font-size:calc(1.2rem*var(--vs))}
-
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
-.actions2{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:22px}
-.keys{text-align:center;margin-top:14px;color:#9fc3ff;font-size:.8rem}
-.empty,.done{text-align:center;padding:34px 20px}
-.empty h3,.done h3{margin:0 0 8px;font-family:var(--ui);color:var(--pri-d);text-transform:uppercase}
-
-/* ---------- List ---------- */
-.search{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
-.search input{flex:1;min-width:180px;padding:9px 12px;border:4px solid var(--line);border-radius:0;background:#fff}
-.lcount{color:#cfe6ff;font-family:var(--ui);font-weight:700;font-size:.85rem;margin-bottom:12px}
-.vlist{display:grid;gap:16px}
-.vitem{padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start}
-.vitem .w{font-family:var(--jp);font-size:calc(1.6rem*var(--vs));font-weight:700;line-height:2}
-.vitem .m{color:var(--pri-d);font-weight:700}
-.vitem .ex{margin-top:8px;background:#fff}
-.vitem .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.pill{display:inline-block;font-family:var(--ui);font-size:.72rem;background:var(--acc);color:var(--ink);padding:1px 7px;margin-left:8px;border:2px solid var(--line);vertical-align:middle}
-
-/* ---------- History / Settings ---------- */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:20px}
-.stat{padding:12px;text-align:center}
-.stat b{display:block;font-family:var(--ui);font-size:1.7rem;color:var(--pri-d)}
-.stat span{font-size:.82rem;color:var(--muted)}
-.bars{display:flex;gap:8px;align-items:flex-end;height:120px}
-.bars div{flex:1;text-align:center;font-size:.72rem;color:var(--muted);display:flex;flex-direction:column;justify-content:flex-end;height:100%;font-family:var(--ui)}
-.bars i{display:block;background:var(--pri);border:3px solid var(--line);min-height:3px}
-.hlist{max-height:340px;overflow:auto}
-.hrow{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:2px dotted var(--pri);font-size:.92rem}
-.hrow .t{color:var(--muted);font-size:.78rem;min-width:110px;font-family:var(--ui)}
-.hrow b{font-family:var(--jp)}
-.tag-ok{color:var(--ok);font-weight:800}.tag-ng{color:var(--ng);font-weight:800}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;flex-wrap:wrap;border-bottom:2px dotted var(--panel2)}
-.row:last-child{border-bottom:0}
-.row select{padding:5px 8px;border:3px solid var(--line);border-radius:0;background:#fff;min-width:150px}
-.row input[type=range]{min-width:170px;accent-color:var(--pri)}
-.row input[type=checkbox]{width:22px;height:22px;accent-color:var(--pri)}
-.row small{display:block;color:var(--muted);font-size:.78rem}
-.sizeprev{font-family:var(--jp);font-weight:700;font-size:calc(1.8rem*var(--vs));line-height:2.1;text-align:center;background:#fff;border:3px dashed var(--pri);padding:4px;margin-top:6px}
-.btnrow{display:flex;gap:10px;flex-wrap:wrap}
-code{background:#fff;padding:1px 5px;border:2px solid var(--panel2);font-family:var(--jp)}
-
-/* ---------- Dialog ---------- */
-dialog{border:4px solid var(--line);border-radius:0;padding:0;max-width:540px;width:calc(100% - 28px);box-shadow:8px 8px 0 var(--line);background:var(--panel)}
-dialog::backdrop{background:rgba(5,15,60,.7)}
-.dlg{padding:20px}
-.dlg h3{margin:0 0 10px;font-family:var(--ui);color:var(--pri-d);text-transform:uppercase}
-.dlg label{display:block;font-size:.85rem;font-weight:700;margin:10px 0 4px}
-.dlg input,.dlg textarea{width:100%;padding:9px 11px;border:3px solid var(--line);border-radius:0;background:#fff}
-.dlg textarea{min-height:64px;resize:vertical}
-.preview{margin-top:6px;padding:8px 12px;background:#fff;border:3px dashed var(--pri);font-family:var(--jp);font-size:1.2rem;line-height:2.1;min-height:40px}
-.dlg .btnrow{justify-content:flex-end;margin-top:18px}
-
-/* ---------- Toast ---------- */
-#toast{
-  position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#ffe14d;color:var(--ink);border:4px solid var(--line);
-  box-shadow:4px 4px 0 var(--line);padding:8px 16px;opacity:0;pointer-events:none;z-index:99;font-weight:700;max-width:90%
-}
-#toast.show{opacity:1}
-
-@media (max-width:640px){
-  .big{font-size:calc(2.3rem*var(--vs))}
-  .vitem{grid-template-columns:1fr}.vitem .btns{justify-content:flex-start}
-  .user .uname{display:none}
-  .actions{gap:10px}
-}
+  :root{
+    --bg:#f5f6fa; --card:#fff; --text:#222; --muted:#777;
+    --primary:#e0435a; --primary-d:#c2334a; --ok:#2e9e5b; --bad:#d9534f; --line:#e3e5ec;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Noto Sans Thai","Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:var(--text)}
+  header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+         padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  header h1{font-size:1.1rem;margin:0}
+  #syncStatus{font-size:.8rem;color:var(--muted)}
+  #accountBox{display:flex;align-items:center;gap:8px}
+  #userInfo{display:none;align-items:center;gap:8px}
+  #userPhoto{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#ddd}
+  #userName{font-size:.9rem;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  main{max-width:720px;margin:0 auto;padding:16px}
+  nav{display:flex;gap:6px;margin-bottom:14px}
+  nav button{flex:1}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--text);padding:9px 14px;border-radius:10px;
+       font:inherit;cursor:pointer}
+  .btn:hover{background:#f0f1f6}
+  .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+  .btn.primary:hover{background:var(--primary-d)}
+  .btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+  .btn.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+  .btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .btn.small{padding:5px 10px;font-size:.85rem}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  .muted{color:var(--muted)}
+  .hidden{display:none !important}
+  .opts{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:12px;font-size:.9rem}
+  .opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+  #card{min-height:220px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+  .word{font-size:3rem;font-family:"Noto Sans JP","Hiragino Sans",sans-serif;line-height:1.9}
+  .reading{font-size:1.4rem;color:var(--primary)}
+  .meaning{font-size:1.3rem}
+  .ex{margin-top:6px;padding:10px 14px;background:#fafbfd;border-radius:10px;border:1px dashed var(--line);text-align:left;width:100%}
+  .ex div{margin:2px 0}
+  .ex .jp{font-size:1.1rem}
+  .ex .kana{color:var(--primary);font-size:.95rem}
+  .ex .th{color:var(--muted);font-size:.95rem}
+  ruby rt{font-size:.42em;color:var(--primary)}
+  .actions{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+  .actions .btn{min-width:130px}
+  .stats{font-size:.85rem;color:var(--muted);margin-bottom:8px;text-align:center}
+  form.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  form.grid .full{grid-column:1/-1}
+  input[type=text],input[type=search]{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font:inherit}
+  label.f{font-size:.8rem;color:var(--muted);display:block;margin-bottom:3px}
+  .row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:0}
+  .row .info{flex:1;min-width:0}
+  .row .w{font-size:1.3rem;font-family:"Noto Sans JP",sans-serif;line-height:1.8}
+  .row .m{color:var(--muted);font-size:.9rem}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+  @media(max-width:520px){ form.grid{grid-template-columns:1fr} .word{font-size:2.4rem} }
 </style>
 </head>
 <body>
 
-<!-- ================= LOGIN ================= -->
-<section id="login" hidden>
-  <div class="login-card">
-    <div class="logo" aria-hidden="true">
-      <i class="o"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="o"></i>
-      <i class="a"></i><i></i><i class="w"></i><i></i><i class="a"></i>
-      <i class="a"></i><i class="w"></i><i class="w"></i><i class="w"></i><i class="a"></i>
-      <i class="a"></i><i></i><i></i><i></i><i class="a"></i>
-      <i class="o"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="o"></i>
+<header>
+  <h1>🇯🇵 Flashcard ญี่ปุ่น</h1>
+  <span id="syncStatus">โหมดออฟไลน์ (ยังไม่ล็อกอิน)</span>
+  <div id="accountBox">
+    <button id="btnLogin" class="btn primary" onclick="fbLogin()">เข้าสู่ระบบด้วย Google</button>
+    <div id="userInfo">
+      <img id="userPhoto" src="" alt="">
+      <span id="userName"></span>
+      <button class="btn small" onclick="fbLogout()">ออกจากระบบ</button>
     </div>
-    <h1>Nihongo<br>Flashcard</h1>
-    <p class="sub">แฟลชการ์ดคำศัพท์ญี่ปุ่น พร้อมฟุริงานะและเสียงอ่าน</p>
-    <input type="text" id="loginName" placeholder="ชื่อของคุณ (เว้นว่างได้)" maxlength="30" autocomplete="off">
-    <label><input type="checkbox" id="remember" checked> จำฉันไว้ในเครื่องนี้</label>
-    <button class="btn big" id="btnGoogle"><span class="google-g">G</span>LOGIN GOOGLE (จำลอง)</button>
-    <button class="btn ghost big" id="btnGuest">GUEST</button>
-    <div class="note">โหมดจำลอง: ไม่มีการเชื่อมต่อ Google/Firebase จริง ข้อมูลทั้งหมดเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น</div>
   </div>
-</section>
+</header>
 
-<!-- ================= APP ================= -->
-<div id="app" hidden>
-  <header class="top">
-    <div class="top-in">
-      <div class="brand">■ Nihongo <b>Flashcard</b></div>
-      <div class="spacer"></div>
-      <div class="user"><div class="avatar" id="avatar">?</div><span class="uname" id="uname"></span>
-        <button class="btn ghost sm" id="btnLogout">LOGOUT</button></div>
-    </div>
-    <nav class="tabs" id="tabs">
-      <button data-tab="study" class="active">▶ ฝึกท่อง</button>
-      <button data-tab="list">☰ คำศัพท์</button>
-      <button data-tab="history">▲ ประวัติ</button>
-      <button data-tab="settings">⚙ ตั้งค่า</button>
-    </nav>
-  </header>
+<main>
+  <nav>
+    <button class="btn active" data-tab="study">ฝึก</button>
+    <button class="btn" data-tab="words">คำศัพท์</button>
+    <button class="btn" data-tab="settings">ตั้งค่า</button>
+  </nav>
 
-  <main>
-    <!-- STUDY -->
-    <section id="tab-study">
-      <div class="toolbar">
-        <select id="selFilter" title="ชุดที่จะฝึก">
-          <option value="all">ทั้งหมด</option>
-          <option value="learning">ที่ยังไม่แม่น</option>
-          <option value="mastered">ที่จำได้แล้ว</option>
-        </select>
-        <select id="selDir" title="ทิศทางการ์ด">
-          <option value="jp2th">ญี่ปุ่น → ไทย</option>
-          <option value="th2jp">ไทย → ญี่ปุ่น</option>
-        </select>
-        <button class="btn ghost sm" id="btnShuffle">SHUFFLE</button>
-        <button class="btn ghost sm" id="btnRestart">RESTART</button>
-        <button class="btn sm" id="btnFur" title="เปิด/ปิดฟุริงานะหน้าคำถาม (F)">ふりがな</button>
-        <div class="sizectl" title="ขนาดคำศัพท์">
-          <button class="btn ghost sm" id="btnSmaller">A−</button>
-          <span id="sizeLabel">100%</span>
-          <button class="btn ghost sm" id="btnBigger">A+</button>
-        </div>
+  <!-- ===== ฝึก ===== -->
+  <section id="tab-study">
+    <div class="panel">
+      <div class="opts">
+        <label><input type="checkbox" id="furiQ"> แสดงฟุริงานะ หน้าคำถาม</label>
+        <label><input type="checkbox" id="furiA"> แสดงฟุริงานะ หน้าเฉลย</label>
+        <label><input type="checkbox" id="studyAll"> ฝึกทุกคำ (ไม่สนกำหนดทบทวน)</label>
       </div>
-
-      <div class="hud">
-        <div class="bar"><i id="pbar"></i></div>
-        <div class="hudrow"><span id="pcount">0 / 0</span><span id="msg"></span><span id="plevel"></span></div>
-      </div>
-
-      <div id="cardWrap">
-        <div class="scene" id="scene"><div class="card" id="card">
-          <div class="face front" id="faceFront"></div>
-          <div class="face back" id="faceBack"></div>
-        </div></div>
-        <div class="actions2">
-          <button class="btn ghost sm" id="btnPrev">◀ PREV</button>
-          <button class="btn ghost sm" id="btnSayWord">🔊 คำ</button>
-          <button class="btn ghost sm" id="btnSayEx">🔊 ประโยค</button>
-          <button class="btn ghost sm" id="btnFlip">FLIP</button>
-          <button class="btn ghost sm" id="btnNext">NEXT ▶</button>
-        </div>
-        <div class="actions">
-          <button class="btn ng big" id="btnWrong">✖ ยังไม่ได้ (1)</button>
-          <button class="btn ok big" id="btnRight">✔ จำได้ (2)</button>
-        </div>
-        <div class="keys">Space = พลิก · ← → = เปลี่ยนการ์ด · 1 / 2 = ตอบ · S = ฟังเสียง · F = ฟุริงานะหน้าคำถาม · + / − = ขนาด</div>
-      </div>
-
-      <div class="empty" id="studyEmpty" hidden>
-        <h3>No Cards</h3>
-        <p>ยังไม่มีการ์ดในชุดนี้ เพิ่มคำศัพท์ในแท็บ "คำศัพท์" หรือเปลี่ยนตัวกรองด้านบน</p>
-        <button class="btn" id="btnGoAdd">+ เพิ่มคำศัพท์</button>
-      </div>
-      <div class="done" id="studyDone" hidden>
-        <h3>★ Stage Clear ★</h3>
-        <p id="doneSummary"></p>
-        <button class="btn" id="btnAgain">ฝึกอีกรอบ</button>
-      </div>
-    </section>
-
-    <!-- LIST -->
-    <section id="tab-list" hidden>
-      <div class="search">
-        <input type="search" id="q" placeholder="ค้นหา คำ / คำอ่าน / ความหมาย / ประโยค">
-        <button class="btn" id="btnAdd">+ เพิ่มคำ</button>
-      </div>
-      <div class="lcount" id="lcount"></div>
-      <div class="vlist" id="vlist"></div>
-    </section>
-
-    <!-- HISTORY -->
-    <section id="tab-history" hidden>
       <div class="stats" id="stats"></div>
-      <div class="panel"><h3>7 วันล่าสุด</h3><div class="bars" id="bars"></div></div>
-      <div class="panel">
-        <div class="row"><h3 style="margin:0">รายการล่าสุด</h3><button class="btn ghost sm" id="btnClearHist">ล้างประวัติ</button></div>
-        <div class="hlist" id="hlist"></div>
+      <div id="card"></div>
+      <div class="actions">
+        <button class="btn primary" id="btnReveal">แสดงเฉลย</button>
+        <button class="btn bad hidden" id="btnAgain">ยังไม่แม่น</button>
+        <button class="btn ok hidden" id="btnGood">จำได้</button>
       </div>
-    </section>
-
-    <!-- SETTINGS -->
-    <section id="tab-settings" hidden>
-      <div class="panel">
-        <h3>การแสดงผล</h3>
-        <div class="row"><span>แสดงฟุริงานะ <b>หน้าคำถาม</b><small>ปุ่ม ふりがな ในหน้าฝึกท่องควบคุมค่านี้</small></span><input type="checkbox" id="setFur"></div>
-        <div class="row"><span>แสดงฟุริงานะ <b>หน้าเฉลย</b><small>รวมถึงหน้ารายการคำศัพท์</small></span><input type="checkbox" id="setFurA"></div>
-        <div class="row"><span>แสดงบรรทัดคำอ่านฮิระงะนะใต้ประโยค/คำ</span><input type="checkbox" id="setRead"></div>
-        <div class="row"><span>ขนาดคำศัพท์ <b id="sizeVal"></b></span><input type="range" id="setSize" min="70" max="220" step="10"></div>
-        <div class="sizeprev" id="sizePrev"><ruby>日本語<rt>にほんご</rt></ruby></div>
-      </div>
-      <div class="panel">
-        <h3>เสียง</h3>
-        <div class="row"><span>อ่านออกเสียงอัตโนมัติเมื่อขึ้นการ์ดใหม่</span><input type="checkbox" id="setAuto"></div>
-        <div class="row"><span>เสียงเอฟเฟกต์ 8-bit</span><input type="checkbox" id="setSfx"></div>
-        <div class="row"><span>ความเร็วเสียง <b id="rateVal"></b></span><input type="range" id="setRate" min="0.5" max="1.3" step="0.1"></div>
-        <div class="row"><span>เสียงที่ใช้</span><select id="setVoice"></select></div>
-        <div class="row"><span id="voiceInfo" class="hint"></span><button class="btn ghost sm" id="btnTestVoice">🔊 ทดสอบเสียง</button></div>
-      </div>
-      <div class="panel">
-        <h3>สำรอง / นำเข้าข้อมูล (JSON)</h3>
-        <div class="btnrow">
-          <button class="btn" id="btnExport">⬇ ส่งออก JSON</button>
-          <button class="btn ghost" id="btnImportMerge">⬆ นำเข้า (รวม)</button>
-          <button class="btn ghost" id="btnImportReplace">⬆ นำเข้า (แทนที่)</button>
-          <input type="file" id="fileImport" accept=".json,application/json" hidden>
-        </div>
-        <p class="hint">รูปแบบประโยคตัวอย่าง: <code>学校[がっこう]へ行[い]きます。</code> ใส่คำอ่านในวงเล็บเหลี่ยมหลังคันจิ ระบบจะสร้างฟุริงานะและบรรทัดคำอ่านให้อัตโนมัติ</p>
-      </div>
-      <div class="panel">
-        <h3>ข้อมูล</h3>
-        <div class="btnrow">
-          <button class="btn ghost" id="btnSample">โหลดคำศัพท์ตัวอย่างเพิ่ม</button>
-          <button class="btn ng" id="btnReset">ลบข้อมูลทั้งหมดของบัญชีนี้</button>
-        </div>
-      </div>
-    </section>
-  </main>
-</div>
-
-<!-- ================= EDITOR ================= -->
-<dialog id="dlg">
-  <form method="dialog" class="dlg" id="form">
-    <h3 id="dlgTitle">เพิ่มคำศัพท์</h3>
-    <label>คำ (คันจิ/คะนะ) *</label>
-    <input id="fWord" required placeholder="例: 学校">
-    <label>คำอ่านฮิระงะนะ (ใช้ทำฟุริงานะและเสียงอ่าน)</label>
-    <input id="fReading" placeholder="例: がっこう">
-    <label>ความหมายภาษาไทย *</label>
-    <input id="fMeaning" required placeholder="เช่น โรงเรียน">
-    <label>ประโยคตัวอย่าง (ใส่คำอ่านแบบ 漢字[かんじ])</label>
-    <textarea id="fExample" placeholder="例: 毎日[まいにち]学校[がっこう]へ行[い]きます。"></textarea>
-    <div class="preview" id="fPreview"></div>
-    <label>คำแปลประโยค (ไทย)</label>
-    <input id="fExTh" placeholder="เช่น ฉันไปโรงเรียนทุกวัน">
-    <div class="btnrow">
-      <button type="button" class="btn ghost" id="fCancel">ยกเลิก</button>
-      <button type="submit" class="btn" id="fSave">บันทึก</button>
     </div>
-  </form>
-</dialog>
+    <div style="text-align:center"><button class="btn small" id="btnRestart">เริ่มรอบใหม่</button></div>
+  </section>
 
-<div id="toast"></div>
+  <!-- ===== คำศัพท์ ===== -->
+  <section id="tab-words" class="hidden">
+    <div class="panel">
+      <form id="wordForm" class="grid" autocomplete="off">
+        <div><label class="f">คำ (คันจิ/คะนะ) *</label><input type="text" id="fWord" required placeholder="食べる"></div>
+        <div><label class="f">คำอ่าน (ฮิระงะนะ)</label><input type="text" id="fReading" placeholder="たべる"></div>
+        <div class="full"><label class="f">ความหมายภาษาไทย *</label><input type="text" id="fMeaning" required placeholder="กิน"></div>
+        <div class="full"><label class="f">ประโยคตัวอย่าง (ญี่ปุ่น)</label><input type="text" id="fEx" placeholder="毎日ごはんを食べる。"></div>
+        <div class="full"><label class="f">คำอ่านประโยค (ฮิระงะนะ)</label><input type="text" id="fExKana" placeholder="まいにちごはんをたべる。"></div>
+        <div class="full"><label class="f">คำแปลประโยค (ไทย)</label><input type="text" id="fExTh" placeholder="กินข้าวทุกวัน"></div>
+        <div class="full btnrow">
+          <button class="btn primary" type="submit" id="btnSave">เพิ่มคำ</button>
+          <button class="btn hidden" type="button" id="btnCancelEdit">ยกเลิกแก้ไข</button>
+        </div>
+      </form>
+    </div>
+    <div class="panel">
+      <input type="search" id="search" placeholder="ค้นหาคำ / คำอ่าน / ความหมาย">
+      <div id="list" style="margin-top:8px"></div>
+    </div>
+  </section>
 
+  <!-- ===== ตั้งค่า ===== -->
+  <section id="tab-settings" class="hidden">
+    <div class="panel">
+      <h3 style="margin-top:0">ข้อมูล</h3>
+      <div class="btnrow">
+        <button class="btn" id="btnSample">เพิ่มคำตัวอย่าง</button>
+        <button class="btn" id="btnExport">ส่งออก JSON</button>
+        <button class="btn" id="btnImport">นำเข้า JSON</button>
+        <input type="file" id="fileImport" accept="application/json" class="hidden">
+        <button class="btn bad" id="btnClear">ลบข้อมูลทั้งหมด</button>
+      </div>
+      <p class="muted" style="font-size:.85rem">
+        ข้อมูลเก็บใน localStorage เสมอ และถ้าล็อกอินด้วย Google จะซิงก์ขึ้น Firestore อัตโนมัติ
+        (รวมข้อมูลจากหลายเครื่อง โดยยึดรายการที่แก้ไขล่าสุด)
+      </p>
+    </div>
+  </section>
+</main>
+
+<!-- =========================================================
+     ส่วนที่ 1: โค้ดแอป (script ปกติ)
+     ========================================================= -->
 <script>
-(()=>{
-"use strict";
-/* ================= Helpers ================= */
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KANJI=/[\u4e00-\u9fff々〆ヶ]/;
-const FUR_RE=/([\u4e00-\u9fff々〆ヶ]+)\[([^\]]+)\]/g;
-const fur=t=>esc(t).replace(FUR_RE,'<ruby>$1<rt>$2</rt></ruby>');              // markup -> ruby
-const toSpeech=t=>String(t||'').replace(FUR_RE,'$2').replace(/\[[^\]]*\]/g,'');  // markup -> reading
-const plain=t=>String(t||'').replace(/\[[^\]]*\]/g,'');                          // markup -> kanji only
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const fmt=t=>new Date(t).toLocaleString('th-TH',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
-const rnd=a=>a[Math.floor(Math.random()*a.length)];
-const FLIP_MS=650;
-const reduceMotion=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+(() => {
+  const K_VOCAB = 'jpfc:vocab';
+  const K_SET   = 'jpfc:settings';
+  const INTERVAL_DAYS = [0, 1, 3, 7, 14, 30];
+  const $ = (s) => document.querySelector(s);
 
-function wordHtml(v){
-  if(/\[/.test(v.word)) return fur(v.word);
-  if(v.reading && KANJI.test(v.word) && v.reading!==v.word)
-    return `<ruby>${esc(v.word)}<rt>${esc(v.reading)}</rt></ruby>`;
-  return esc(v.word);
-}
-function readingLine(v){
-  const w=plain(v.word);
-  return v.reading&&v.reading!==w?`<div class="reading wordread">${esc(v.reading)}</div>`:'';
-}
-/* ประโยค: ญี่ปุ่น (ฟุริงานะ) / เว้นบรรทัด / ฮิระงะนะ / เว้นบรรทัด / ไทย */
-function exHtml(v){
-  if(!v.example)return '';
-  return `<div class="ex"><div class="jp">${fur(v.example)}</div><div class="reading">${esc(toSpeech(v.example))}</div>${v.exampleTh?`<div class="th">${esc(v.exampleTh)}</div>`:''}</div>`;
-}
-function toast(msg){
-  const t=$('#toast');t.textContent=msg;t.classList.add('show');
-  clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2200);
-}
-function msg(text){
-  const m=$('#msg');m.textContent=text;clearTimeout(msg._t);msg._t=setTimeout(()=>m.textContent='',1300);
-}
+  const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
+  let vocab    = load(K_VOCAB, []);
+  let settings = Object.assign({ furiQ: true, furiA: true, studyAll: false, updatedAt: 0 }, load(K_SET, {}));
+  let queue = [];
+  let revealed = false;
+  let editingId = null;
 
-/* ================= 8-bit SFX ================= */
-let actx=null;
-function beep(freqs,dur=.08){
-  if(!settings.sfx)return;
-  try{
-    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
-    const t=actx.currentTime;
-    freqs.forEach((f,i)=>{
-      const o=actx.createOscillator(),g=actx.createGain();
-      o.type='square';o.frequency.value=f;
-      g.gain.setValueAtTime(.05,t+i*dur);g.gain.exponentialRampToValueAtTime(.001,t+(i+1)*dur);
-      o.connect(g);g.connect(actx.destination);o.start(t+i*dur);o.stop(t+(i+1)*dur);
-    });
-  }catch(e){}
-}
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+  const active = () => vocab.filter(v => !v.deleted);
+  const byId = (id) => vocab.find(v => v.id === id);
 
-/* ================= Storage (per user) ================= */
-let prefix='jpfc:guest:';
-const store={
-  get(k,d){try{const v=localStorage.getItem(prefix+k);return v?JSON.parse(v):d}catch(e){return d}},
-  set(k,v){try{localStorage.setItem(prefix+k,JSON.stringify(v))}catch(e){toast('บันทึกไม่ได้: พื้นที่เก็บข้อมูลเต็ม')}}
-};
+  function ruby(word, reading, show) {
+    if (show && reading && reading !== word) return `<ruby>${esc(word)}<rt>${esc(reading)}</rt></ruby>`;
+    return esc(word);
+  }
 
-/* ================= Sample data ================= */
-const SAMPLE_SRC=[
- ['学校','がっこう','โรงเรียน','毎日[まいにち]学校[がっこう]へ行[い]きます。','ฉันไปโรงเรียนทุกวัน'],
- ['先生','せんせい','ครู / อาจารย์','先生[せんせい]はとても優[やさ]しいです。','คุณครูใจดีมาก'],
- ['水','みず','น้ำ','水[みず]をください。','ขอน้ำหน่อยครับ/ค่ะ'],
- ['食べる','たべる','กิน','朝[あさ]ごはんを食[た]べます。','ฉันกินอาหารเช้า'],
- ['飲む','のむ','ดื่ม','お茶[ちゃ]を飲[の]みます。','ฉันดื่มชา'],
- ['本','ほん','หนังสือ','この本[ほん]は面白[おもしろ]いです。','หนังสือเล่มนี้สนุก'],
- ['友達','ともだち','เพื่อน','友達[ともだち]と公園[こうえん]で遊[あそ]びます。','ฉันเล่นกับเพื่อนที่สวนสาธารณะ'],
- ['電車','でんしゃ','รถไฟ','電車[でんしゃ]で会社[かいしゃ]へ行[い]きます。','ฉันไปบริษัทด้วยรถไฟ'],
- ['猫','ねこ','แมว','猫[ねこ]はかわいいです。','แมวน่ารัก'],
- ['ありがとう','ありがとう','ขอบคุณ','本当[ほんとう]にありがとう。','ขอบคุณจริง ๆ นะ']
-];
-const makeSample=()=>SAMPLE_SRC.map(a=>({id:uid(),word:a[0],reading:a[1],meaning:a[2],example:a[3],exampleTh:a[4],level:0,ok:0,ng:0,last:0,created:Date.now()}));
+  /* ---------- บันทึก (localStorage + hook คลาวด์) ---------- */
+  function saveVocab(silent) {
+    localStorage.setItem(K_VOCAB, JSON.stringify(vocab));
+    if (!silent) window.fbScheduleSave?.();
+  }
+  function saveSettings(silent) {
+    localStorage.setItem(K_SET, JSON.stringify(settings));
+    if (!silent) window.fbScheduleSave?.();
+  }
 
-/* ================= State ================= */
-let user=null, vocab=[], history=[], settings={}, queue=[], qi=0, flipped=false, okCount=0, ngCount=0, importMode='merge', editingId=null;
-const DEF={furigana:true,furiBack:true,reading:true,size:100,auto:false,sfx:true,rate:0.9,voice:'',filter:'all',dir:'jp2th',shuffle:true};
+  /* ---------- ฝึก ---------- */
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function buildQueue() {
+    const now = Date.now();
+    const list = settings.studyAll ? active() : active().filter(v => (v.due || 0) <= now);
+    queue = shuffle(list.map(v => v.id));
+    revealed = false;
+  }
 
-/* ================= TTS ================= */
-let voices=[];
-function loadVoices(){
-  if(!('speechSynthesis' in window)){ $('#voiceInfo').textContent='เบราว์เซอร์นี้ไม่รองรับเสียงอ่าน'; return; }
-  voices=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang));
-  const sel=$('#setVoice');
-  sel.innerHTML='<option value="">อัตโนมัติ (ja-JP)</option>'+voices.map(v=>`<option value="${esc(v.name)}">${esc(v.name)}</option>`).join('');
-  sel.value=settings.voice||'';
-  $('#voiceInfo').textContent=voices.length?`พบเสียงญี่ปุ่น ${voices.length} เสียง`:'ไม่พบเสียงญี่ปุ่นในเครื่อง';
-}
-function speak(text){
-  text=toSpeech(text).trim();
-  if(!text) return;
-  if(!('speechSynthesis' in window)){toast('เบราว์เซอร์ไม่รองรับเสียงอ่าน');return}
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);
-  u.lang='ja-JP';u.rate=+settings.rate||.9;
-  const v=voices.find(x=>x.name===settings.voice)||voices[0];
-  if(v)u.voice=v;
-  speechSynthesis.speak(u);
-}
+  function renderStudy() {
+    const total = active().length;
+    $('#stats').textContent = `ทั้งหมด ${total} คำ • เหลือในรอบนี้ ${queue.length} ใบ`;
+    const el = $('#card');
+    const c = queue.length ? byId(queue[0]) : null;
 
-/* ================= Session / Login ================= */
-function getSession(){
-  try{return JSON.parse(localStorage.getItem('jpfc:session')||sessionStorage.getItem('jpfc:session')||'null')}catch(e){return null}
-}
-function doLogin(name,type,remember){
-  const slug=type==='guest'?'guest':'g_'+encodeURIComponent((name||'user').toLowerCase());
-  const s={name:name||(type==='guest'?'Guest':'ผู้ใช้ Google'),type,uid:slug};
-  localStorage.removeItem('jpfc:session');sessionStorage.removeItem('jpfc:session');
-  (remember?localStorage:sessionStorage).setItem('jpfc:session',JSON.stringify(s));
-  startApp(s);
-}
-function logout(){
-  if('speechSynthesis' in window)speechSynthesis.cancel();
-  localStorage.removeItem('jpfc:session');sessionStorage.removeItem('jpfc:session');
-  $('#app').hidden=true;$('#login').hidden=false;user=null;
-}
-function startApp(s){
-  user=s;prefix=`jpfc:${s.uid}:`;
-  vocab=store.get('vocab',null);
-  if(!vocab){vocab=makeSample();store.set('vocab',vocab)}
-  history=store.get('history',[]);
-  settings={...DEF,...store.get('settings',{})};
-  $('#login').hidden=true;$('#app').hidden=false;
-  $('#uname').textContent=s.name;$('#avatar').textContent=(s.name||'?').trim().charAt(0).toUpperCase();
-  $('#card').classList.remove('flipped');
-  applySettings();loadVoices();buildQueue();renderAll();switchTab('study');
-  beep([523,659,784,1047],.07);
-}
-const saveVocab=()=>store.set('vocab',vocab);
-const saveHist=()=>store.set('history',history.slice(-1000));
-const saveSet=()=>store.set('settings',settings);
-
-/* ================= Settings ================= */
-function applySettings(){
-  document.body.classList.toggle('hide-fur-q',!settings.furigana);   // หน้าคำถาม
-  document.body.classList.toggle('hide-fur-a',!settings.furiBack);   // หน้าเฉลย + รายการ
-  document.body.classList.toggle('noread',!settings.reading);
-  document.documentElement.style.setProperty('--vs',settings.size/100);
-  $('#setFur').checked=settings.furigana;$('#setFurA').checked=settings.furiBack;
-  $('#setRead').checked=settings.reading;
-  $('#setAuto').checked=settings.auto;$('#setSfx').checked=settings.sfx;
-  $('#setSize').value=settings.size;$('#sizeVal').textContent=settings.size+'%';$('#sizeLabel').textContent=settings.size+'%';
-  $('#setRate').value=settings.rate;$('#rateVal').textContent=settings.rate+'x';
-  $('#selFilter').value=settings.filter;$('#selDir').value=settings.dir;
-  $('#btnShuffle').textContent=settings.shuffle?'SHUFFLE: ON':'SHUFFLE: OFF';
-  const bf=$('#btnFur');bf.textContent='ふりがな (โจทย์) '+(settings.furigana?'ON':'OFF');bf.classList.toggle('on',settings.furigana);
-}
-function setSize(n){
-  settings.size=Math.max(70,Math.min(220,Math.round(n/10)*10));saveSet();applySettings();
-}
-function toggleFur(){settings.furigana=!settings.furigana;saveSet();applySettings();beep([660],.05)}
-
-/* ================= Study ================= */
-function buildQueue(){
-  const list=vocab.filter(v=>settings.filter==='all'?true:settings.filter==='learning'?v.level<4:v.level>=4);
-  queue=(settings.shuffle?shuffle(list):list).map(v=>v.id);
-  qi=0;okCount=0;ngCount=0;flipped=false;
-}
-const cur=()=>vocab.find(v=>v.id===queue[qi]);
-
-/* หน้าเฉลยที่รอเปลี่ยนเนื้อหา (ระหว่างพลิกกลับ ไม่ให้เฉลยใหม่โผล่ให้เห็น) */
-let backTimer=null, backHtml=null;
-function flushBack(){
-  clearTimeout(backTimer);
-  if(backHtml!==null){$('#faceBack').innerHTML=backHtml;backHtml=null}
-}
-function setBack(html,delay){
-  clearTimeout(backTimer);
-  if(!delay){$('#faceBack').innerHTML=html;backHtml=null;return}
-  backHtml=html;backTimer=setTimeout(flushBack,delay);
-}
-/* เอฟเฟกต์การ์ดขยายเล็กน้อยระหว่างพลิก */
-function lift(){
-  const s=$('#scene');
-  if(!s.animate||reduceMotion())return;
-  s.animate(
-    [{transform:'scale(1)'},{transform:'scale(1.05)',offset:.5},{transform:'scale(1)'}],
-    {duration:FLIP_MS,easing:'cubic-bezier(.45,.05,.2,1)'}
-  );
-}
-
-function renderStudy(){
-  const total=queue.length, v=cur();
-  $('#studyEmpty').hidden=total>0;
-  $('#studyDone').hidden=!(total>0&&!v);
-  $('#cardWrap').hidden=!v;
-  $('#pbar').style.width=total?Math.min(100,qi/total*100)+'%':'0';
-  $('#pcount').textContent=`CARD ${Math.min(qi+1,total)}/${total}`;
-  if(!v){
-    $('#plevel').innerHTML='';
-    if(total>0){
-      $('#doneSummary').textContent=`จำได้ ${okCount} · ยังไม่ได้ ${ngCount}`;
-      $('#pcount').textContent=`CARD ${total}/${total}`;
+    if (!c) {
+      el.innerHTML = total === 0
+        ? `<p class="muted">ยังไม่มีคำศัพท์<br>ไปที่แท็บ "คำศัพท์" เพื่อเพิ่ม หรือกด "เพิ่มคำตัวอย่าง" ในแท็บตั้งค่า</p>`
+        : `<p style="font-size:1.2rem">🎉 จบรอบนี้แล้ว</p><p class="muted">ไม่มีการ์ดที่ถึงกำหนดทบทวน<br>ติ๊ก "ฝึกทุกคำ" แล้วกด "เริ่มรอบใหม่" เพื่อฝึกต่อ</p>`;
+      $('#btnReveal').classList.add('hidden');
+      $('#btnAgain').classList.add('hidden');
+      $('#btnGood').classList.add('hidden');
+      return;
     }
-    return;
-  }
-  const lv=Array.from({length:5},(_,i)=>`<i class="${i<v.level?'on':''}"></i>`).join('');
-  $('#plevel').innerHTML=`LV <span class="level" title="ระดับความจำ ${v.level}/5">${lv}</span>`;
-  const ex=exHtml(v);
-  let front,back;
-  if(settings.dir==='jp2th'){
-    front=`<div class="big">${wordHtml(v)}</div><div class="hint">แตะการ์ดเพื่อดูความหมาย</div>`;
-    back=`<div class="big sm">${wordHtml(v)}</div>${readingLine(v)}<div class="mean">${esc(v.meaning)}</div>${ex}`;
-  }else{
-    front=`<div class="big th">${esc(v.meaning)}</div><div class="hint">คิดคำญี่ปุ่น แล้วแตะเพื่อดูคำตอบ</div>`;
-    back=`<div class="big">${wordHtml(v)}</div>${readingLine(v)}<div class="mean">${esc(v.meaning)}</div>${ex}`;
-  }
-  $('#faceFront').innerHTML=front;
 
-  const c=$('#card');
-  const wasFlipped=c.classList.contains('flipped');
-  c.classList.remove('flash-ok','flash-ng');
-  c.classList.toggle('flipped',flipped);
-  if(wasFlipped&&!flipped){
-    setBack(back,FLIP_MS);   // พลิกกลับ: รอให้หน้าเฉลยหมุนพ้นสายตาก่อนเปลี่ยนเนื้อหา
-    lift();
-  }else{
-    setBack(back,0);
-  }
-  $('#btnSayEx').disabled=!v.example;
-}
-function showCard(){
-  flipped=false;renderStudy();
-  const v=cur();
-  if(v&&settings.auto&&settings.dir==='jp2th')speak(v.reading||v.word);
-}
-function flip(){
-  if(!cur())return;
-  flushBack();                       // ถ้ายังรอเปลี่ยนเนื้อหาอยู่ ให้เปลี่ยนก่อนพลิกมาดู
-  flipped=!flipped;
-  $('#card').classList.toggle('flipped',flipped);
-  lift();
-  beep([440,550],.04);
-}
-function answer(ok){
-  const v=cur();if(!v)return;
-  v.level=ok?Math.min(5,v.level+1):Math.max(0,v.level-1);
-  ok?v.ok++:v.ng++;v.last=Date.now();
-  ok?okCount++:ngCount++;
-  history.push({t:Date.now(),id:v.id,word:plain(v.word),meaning:v.meaning,ok});
-  saveVocab();saveHist();
-  $('#card').classList.add(ok?'flash-ok':'flash-ng');
-  msg(ok?rnd(['+1 NICE!','GOOD!','PERFECT!']):rnd(['MISS...','TRY AGAIN','KEEP GOING']));
-  beep(ok?[523,659,784]:[220,165],.08);
-  qi++;setTimeout(showCard,420);
-}
-function move(d){
-  if(!queue.length)return;
-  qi=Math.max(0,Math.min(queue.length,qi+d));showCard();beep([330],.04);
-}
-
-/* ================= List ================= */
-function renderList(){
-  const q=$('#q').value.trim().toLowerCase();
-  const list=vocab.filter(v=>!q||[v.word,v.reading,v.meaning,plain(v.example),toSpeech(v.example),v.exampleTh].some(x=>String(x||'').toLowerCase().includes(q)));
-  $('#lcount').textContent=`แสดง ${list.length} จากทั้งหมด ${vocab.length} คำ`;
-  $('#vlist').innerHTML=list.length?list.map(v=>`
-    <div class="vitem" data-id="${v.id}">
-      <div>
-        <div class="w">${wordHtml(v)}<span class="pill">LV ${v.level}</span></div>
-        <div class="m">${esc(v.meaning)}</div>
-        ${exHtml(v)}
-      </div>
-      <div class="btns">
-        <button class="btn ghost sm" data-act="say">🔊</button>
-        <button class="btn ghost sm" data-act="edit">แก้ไข</button>
-        <button class="btn ng sm" data-act="del">ลบ</button>
-      </div>
-    </div>`).join(''):`<div class="empty"><h3>Not Found</h3><p>ลองค้นหาใหม่ หรือกด "+ เพิ่มคำ"</p></div>`;
-}
-
-/* ================= Editor ================= */
-function openEditor(id){
-  editingId=id||null;
-  const v=id?vocab.find(x=>x.id===id):{word:'',reading:'',meaning:'',example:'',exampleTh:''};
-  $('#dlgTitle').textContent=id?'แก้ไขคำศัพท์':'เพิ่มคำศัพท์';
-  $('#fWord').value=v.word;$('#fReading').value=v.reading||'';$('#fMeaning').value=v.meaning;
-  $('#fExample').value=v.example||'';$('#fExTh').value=v.exampleTh||'';
-  updatePreview();$('#dlg').showModal();setTimeout(()=>$('#fWord').focus(),50);
-}
-function updatePreview(){
-  const t=$('#fExample').value;
-  $('#fPreview').innerHTML=t?fur(t):'<span class="hint">ตัวอย่างฟุริงานะจะขึ้นตรงนี้</span>';
-}
-function saveEditor(e){
-  e.preventDefault();
-  const word=$('#fWord').value.trim(), meaning=$('#fMeaning').value.trim();
-  if(!word||!meaning){toast('กรุณากรอกคำและความหมาย');return}
-  const data={word,reading:$('#fReading').value.trim(),meaning,example:$('#fExample').value.trim(),exampleTh:$('#fExTh').value.trim()};
-  if(editingId){Object.assign(vocab.find(x=>x.id===editingId),data);toast('แก้ไขแล้ว')}
-  else{vocab.unshift({id:uid(),...data,level:0,ok:0,ng:0,last:0,created:Date.now()});toast('เพิ่มคำแล้ว')}
-  saveVocab();$('#dlg').close();buildQueue();renderAll();beep([659,784],.06);
-}
-
-/* ================= History ================= */
-function renderHistory(){
-  const today=dayKey(Date.now());
-  const th=history.filter(h=>dayKey(h.t)===today);
-  const allOk=history.filter(h=>h.ok).length;
-  const acc=history.length?Math.round(allOk/history.length*100):0;
-  const mastered=vocab.filter(v=>v.level>=4).length;
-  $('#stats').innerHTML=[
-    [th.length,'ฝึกวันนี้'],[history.length,'ฝึกทั้งหมด'],[acc+'%','ความแม่นยำ'],[`${mastered}/${vocab.length}`,'จำได้แล้ว (Lv4+)']
-  ].map(s=>`<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
-  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
-  const counts=days.map(d=>history.filter(h=>dayKey(h.t)===dayKey(d)).length);
-  const max=Math.max(1,...counts);
-  $('#bars').innerHTML=days.map((d,i)=>`<div><span>${counts[i]}</span><i style="height:${counts[i]/max*75}%"></i>${d.toLocaleDateString('th-TH',{weekday:'short'})}</div>`).join('');
-  $('#hlist').innerHTML=history.length?[...history].reverse().slice(0,60).map(h=>
-    `<div class="hrow"><span class="t">${fmt(h.t)}</span><b>${esc(h.word)}</b><span>${esc(h.meaning)}</span><span class="spacer"></span><span class="${h.ok?'tag-ok':'tag-ng'}">${h.ok?'จำได้':'ยังไม่ได้'}</span></div>`).join('')
-    :'<p class="hint">ยังไม่มีประวัติการฝึก</p>';
-}
-
-/* ================= Import / Export ================= */
-function exportJSON(){
-  const data={app:'nihongo-flashcard',version:2,exportedAt:new Date().toISOString(),vocab,history};
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download=`jp-flashcards-${dayKey(Date.now())}.json`;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('ส่งออกไฟล์แล้ว');
-}
-function normalize(o){
-  if(!o||typeof o!=='object')return null;
-  const word=String(o.word||o.japanese||'').trim(), meaning=String(o.meaning||o.thai||'').trim();
-  if(!word||!meaning)return null;
-  return{id:o.id||uid(),word,reading:String(o.reading||'').trim(),meaning,
-    example:String(o.example||'').trim(),exampleTh:String(o.exampleTh||'').trim(),
-    level:Math.max(0,Math.min(5,+o.level||0)),ok:+o.ok||0,ng:+o.ng||0,last:+o.last||0,created:+o.created||Date.now()};
-}
-function importFile(file){
-  const r=new FileReader();
-  r.onload=()=>{
-    try{
-      const j=JSON.parse(r.result);
-      const arr=Array.isArray(j)?j:(j.vocab||[]);
-      const items=arr.map(normalize).filter(Boolean);
-      if(!items.length){toast('ไม่พบคำศัพท์ที่ใช้ได้ในไฟล์');return}
-      if(importMode==='replace'){
-        if(!confirm(`แทนที่คำศัพท์ทั้งหมดด้วย ${items.length} คำจากไฟล์?`))return;
-        vocab=items;if(Array.isArray(j.history))history=j.history;
-        toast(`นำเข้า ${items.length} คำแล้ว`);
-      }else{
-        const seen=new Set(vocab.map(v=>v.word+'|'+v.meaning));let n=0;
-        items.forEach(it=>{const k=it.word+'|'+it.meaning;if(!seen.has(k)){seen.add(k);vocab.push(it);n++}});
-        toast(`รวมเข้า ${n} คำ (ข้ามที่ซ้ำ ${items.length-n})`);
+    if (!revealed) {
+      // หน้าคำถาม: ฟุริงานะตามตัวเลือก furiQ
+      el.innerHTML = `<div class="word">${ruby(c.word, c.reading, settings.furiQ)}</div>`;
+    } else {
+      // หน้าเฉลย: ฟุริงานะตามตัวเลือก furiA
+      let html = `<div class="word">${ruby(c.word, c.reading, settings.furiA)}</div>`;
+      if (c.reading) html += `<div class="reading">${esc(c.reading)}</div>`;
+      html += `<div class="meaning">${esc(c.meaning)}</div>`;
+      if (c.ex) {
+        html += `<div class="ex">
+          <div class="jp">${esc(c.ex)}</div>
+          ${c.exKana ? `<div class="kana">${esc(c.exKana)}</div>` : ''}
+          ${c.exTh ? `<div class="th">${esc(c.exTh)}</div>` : ''}
+        </div>`;
       }
-      saveVocab();saveHist();buildQueue();renderAll();
-    }catch(e){toast('ไฟล์ JSON ไม่ถูกต้อง')}
-  };
-  r.readAsText(file);
-}
-
-/* ================= Tabs / Render ================= */
-function switchTab(t){
-  $$('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
-  ['study','list','history','settings'].forEach(x=>$('#tab-'+x).hidden=x!==t);
-  if(t==='history')renderHistory();
-  if(t==='list')renderList();
-}
-function renderAll(){renderStudy();renderList();renderHistory()}
-
-/* ================= Events ================= */
-function bind(){
-  $('#btnGoogle').onclick=()=>doLogin($('#loginName').value.trim(),'google',$('#remember').checked);
-  $('#btnGuest').onclick=()=>doLogin('Guest','guest',$('#remember').checked);
-  $('#loginName').addEventListener('keydown',e=>{if(e.key==='Enter')$('#btnGoogle').click()});
-  $('#btnLogout').onclick=logout;
-  $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)switchTab(b.dataset.tab)};
-
-  $('#card').onclick=flip;$('#btnFlip').onclick=flip;
-  $('#btnNext').onclick=()=>move(1);$('#btnPrev').onclick=()=>move(-1);
-  $('#btnRight').onclick=()=>answer(true);$('#btnWrong').onclick=()=>answer(false);
-  $('#btnSayWord').onclick=()=>{const v=cur();if(v)speak(v.reading||v.word)};
-  $('#btnSayEx').onclick=()=>{const v=cur();if(v&&v.example)speak(v.example)};
-  $('#btnRestart').onclick=$('#btnAgain').onclick=()=>{buildQueue();showCard();msg('START!')};
-  $('#btnShuffle').onclick=()=>{settings.shuffle=!settings.shuffle;saveSet();applySettings();buildQueue();showCard()};
-  $('#selFilter').onchange=e=>{settings.filter=e.target.value;saveSet();buildQueue();showCard()};
-  $('#selDir').onchange=e=>{settings.dir=e.target.value;saveSet();showCard()};
-  $('#btnGoAdd').onclick=()=>{switchTab('list');openEditor()};
-  $('#btnFur').onclick=toggleFur;
-  $('#btnSmaller').onclick=()=>setSize(settings.size-10);
-  $('#btnBigger').onclick=()=>setSize(settings.size+10);
-
-  $('#q').oninput=renderList;
-  $('#btnAdd').onclick=()=>openEditor();
-  $('#vlist').onclick=e=>{
-    const b=e.target.closest('[data-act]');if(!b)return;
-    const id=b.closest('.vitem').dataset.id, v=vocab.find(x=>x.id===id);
-    if(b.dataset.act==='say')speak(v.reading||v.word);
-    if(b.dataset.act==='edit')openEditor(id);
-    if(b.dataset.act==='del'&&confirm(`ลบคำว่า "${plain(v.word)}" ?`)){
-      vocab=vocab.filter(x=>x.id!==id);saveVocab();buildQueue();renderAll();toast('ลบแล้ว');
+      el.innerHTML = html;
     }
-  };
-  $('#form').onsubmit=saveEditor;
-  $('#fCancel').onclick=()=>$('#dlg').close();
-  $('#fExample').oninput=updatePreview;
+    $('#btnReveal').classList.toggle('hidden', revealed);
+    $('#btnAgain').classList.toggle('hidden', !revealed);
+    $('#btnGood').classList.toggle('hidden', !revealed);
+  }
 
-  $('#btnClearHist').onclick=()=>{if(confirm('ล้างประวัติการฝึกทั้งหมด?')){history=[];saveHist();renderHistory()}};
-  $('#setFur').onchange=e=>{settings.furigana=e.target.checked;saveSet();applySettings()};
-  $('#setFurA').onchange=e=>{settings.furiBack=e.target.checked;saveSet();applySettings()};
-  $('#setRead').onchange=e=>{settings.reading=e.target.checked;saveSet();applySettings()};
-  $('#setSize').oninput=e=>{settings.size=+e.target.value;saveSet();applySettings()};
-  $('#setAuto').onchange=e=>{settings.auto=e.target.checked;saveSet()};
-  $('#setSfx').onchange=e=>{settings.sfx=e.target.checked;saveSet();beep([660,880],.05)};
-  $('#setRate').oninput=e=>{settings.rate=+e.target.value;$('#rateVal').textContent=settings.rate+'x';saveSet()};
-  $('#setVoice').onchange=e=>{settings.voice=e.target.value;saveSet()};
-  $('#btnTestVoice').onclick=()=>speak('日本語[にほんご]の勉強[べんきょう]、がんばりましょう。');
-  $('#btnExport').onclick=exportJSON;
-  $('#btnImportMerge').onclick=()=>{importMode='merge';$('#fileImport').click()};
-  $('#btnImportReplace').onclick=()=>{importMode='replace';$('#fileImport').click()};
-  $('#fileImport').onchange=e=>{const f=e.target.files[0];if(f)importFile(f);e.target.value=''};
-  $('#btnSample').onclick=()=>{
-    const seen=new Set(vocab.map(v=>v.word));let n=0;
-    makeSample().forEach(s=>{if(!seen.has(s.word)){vocab.push(s);n++}});
-    saveVocab();buildQueue();renderAll();toast(n?`เพิ่มตัวอย่าง ${n} คำ`:'มีคำตัวอย่างครบแล้ว');
-  };
-  $('#btnReset').onclick=()=>{
-    if(confirm('ลบคำศัพท์ ประวัติ และการตั้งค่าของบัญชีนี้ทั้งหมด?')){
-      ['vocab','history','settings'].forEach(k=>localStorage.removeItem(prefix+k));
-      startApp(user);toast('รีเซ็ตแล้ว');
+  function grade(ok) {
+    const id = queue.shift();
+    const v = byId(id);
+    if (!v) return renderStudy();
+    v.box = ok ? Math.min((v.box || 0) + 1, INTERVAL_DAYS.length - 1) : 0;
+    v.due = Date.now() + INTERVAL_DAYS[v.box] * 864e5;
+    v.updatedAt = Date.now();
+    if (!ok) queue.push(id);
+    revealed = false;
+    saveVocab();
+    renderStudy();
+  }
+
+  /* ---------- รายการคำศัพท์ ---------- */
+  function renderList() {
+    const q = $('#search').value.trim().toLowerCase();
+    const items = active()
+      .filter(v => !q || [v.word, v.reading, v.meaning].some(x => (x || '').toLowerCase().includes(q)))
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    $('#list').innerHTML = items.length ? items.map(v => `
+      <div class="row" data-id="${esc(v.id)}">
+        <div class="info">
+          <div class="w">${ruby(v.word, v.reading, true)}</div>
+          <div class="m">${esc(v.meaning)}</div>
+        </div>
+        <button class="btn small" data-act="edit">แก้ไข</button>
+        <button class="btn small bad" data-act="del">ลบ</button>
+      </div>`).join('') : `<p class="muted" style="text-align:center">ไม่พบคำศัพท์</p>`;
+  }
+
+  function resetForm() {
+    editingId = null;
+    $('#wordForm').reset();
+    $('#btnSave').textContent = 'เพิ่มคำ';
+    $('#btnCancelEdit').classList.add('hidden');
+  }
+
+  $('#wordForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = {
+      word: $('#fWord').value.trim(),
+      reading: $('#fReading').value.trim(),
+      meaning: $('#fMeaning').value.trim(),
+      ex: $('#fEx').value.trim(),
+      exKana: $('#fExKana').value.trim(),
+      exTh: $('#fExTh').value.trim(),
+    };
+    if (!data.word || !data.meaning) return;
+    const now = Date.now();
+    if (editingId) {
+      const v = byId(editingId);
+      if (v) Object.assign(v, data, { updatedAt: now });
+    } else {
+      vocab.push({ id: uid(), ...data, box: 0, due: 0, createdAt: now, updatedAt: now });
     }
-  };
-
-  document.addEventListener('keydown',e=>{
-    if($('#app').hidden||$('#dlg').open||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
-    if($('#tab-study').hidden)return;
-    const k=e.key.toLowerCase();
-    if(e.code==='Space'){e.preventDefault();flip()}
-    else if(e.key==='ArrowRight')move(1);
-    else if(e.key==='ArrowLeft')move(-1);
-    else if(e.key==='1')answer(false);
-    else if(e.key==='2')answer(true);
-    else if(k==='f')toggleFur();
-    else if(e.key==='+'||e.key==='=')setSize(settings.size+10);
-    else if(e.key==='-')setSize(settings.size-10);
-    else if(k==='s'){const v=cur();if(v)speak(flipped&&v.example?v.example:(v.reading||v.word))}
+    saveVocab();
+    resetForm();
+    renderList(); buildQueue(); renderStudy();
   });
-  if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=loadVoices}
-}
+  $('#btnCancelEdit').onclick = resetForm;
+  $('#search').addEventListener('input', renderList);
 
-/* ================= Init ================= */
-bind();
-const s=getSession();
-if(s)startApp(s);else $('#login').hidden=false;
+  $('#list').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const id = btn.closest('.row').dataset.id;
+    const v = byId(id);
+    if (!v) return;
+    if (btn.dataset.act === 'del') {
+      if (!confirm(`ลบ "${v.word}" ?`)) return;
+      v.deleted = true; v.updatedAt = Date.now();   // tombstone เพื่อให้ลบข้ามเครื่องได้
+      saveVocab(); renderList(); buildQueue(); renderStudy();
+    } else {
+      editingId = id;
+      $('#fWord').value = v.word || '';
+      $('#fReading').value = v.reading || '';
+      $('#fMeaning').value = v.meaning || '';
+      $('#fEx').value = v.ex || '';
+      $('#fExKana').value = v.exKana || '';
+      $('#fExTh').value = v.exTh || '';
+      $('#btnSave').textContent = 'บันทึกการแก้ไข';
+      $('#btnCancelEdit').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+
+  /* ---------- ตั้งค่า / ข้อมูล ---------- */
+  function bindSetting(id, key) {
+    const el = $(id);
+    el.checked = !!settings[key];
+    el.addEventListener('change', () => {
+      settings[key] = el.checked;
+      settings.updatedAt = Date.now();
+      saveSettings();
+      if (key === 'studyAll') buildQueue();
+      renderStudy();
+    });
+  }
+  bindSetting('#furiQ', 'furiQ');
+  bindSetting('#furiA', 'furiA');
+  bindSetting('#studyAll', 'studyAll');
+
+  $('#btnReveal').onclick = () => { revealed = true; renderStudy(); };
+  $('#btnAgain').onclick = () => grade(false);
+  $('#btnGood').onclick = () => grade(true);
+  $('#btnRestart').onclick = () => { buildQueue(); renderStudy(); };
+
+  const SAMPLE = [
+    { word:'食べる', reading:'たべる', meaning:'กิน', ex:'毎日ごはんを食べる。', exKana:'まいにちごはんをたべる。', exTh:'กินข้าวทุกวัน' },
+    { word:'学校', reading:'がっこう', meaning:'โรงเรียน', ex:'学校へ行きます。', exKana:'がっこうへいきます。', exTh:'ไปโรงเรียน' },
+    { word:'勉強', reading:'べんきょう', meaning:'การเรียน / ศึกษา', ex:'毎日日本語を勉強します。', exKana:'まいにちにほんごをべんきょうします。', exTh:'เรียนภาษาญี่ปุ่นทุกวัน' },
+    { word:'友達', reading:'ともだち', meaning:'เพื่อน', ex:'友達と映画を見ました。', exKana:'ともだちとえいがをみました。', exTh:'ดูหนังกับเพื่อน' },
+    { word:'水', reading:'みず', meaning:'น้ำ', ex:'水を飲みます。', exKana:'みずをのみます。', exTh:'ดื่มน้ำ' },
+  ];
+  $('#btnSample').onclick = () => {
+    const now = Date.now();
+    SAMPLE.forEach(s => {
+      if (!active().some(v => v.word === s.word)) vocab.push({ id: uid(), ...s, box: 0, due: 0, createdAt: now, updatedAt: now });
+    });
+    saveVocab(); renderList(); buildQueue(); renderStudy();
+  };
+
+  $('#btnExport').onclick = () => {
+    const blob = new Blob([JSON.stringify({ vocab: active(), settings }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'jpfc-backup.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  $('#btnImport').onclick = () => $('#fileImport').click();
+  $('#fileImport').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const j = JSON.parse(await f.text());
+      const arr = Array.isArray(j) ? j : (j.vocab || []);
+      const now = Date.now();
+      arr.forEach(x => {
+        if (!x.word) return;
+        vocab.push({ box:0, due:0, createdAt: now, ...x, id: x.id && !byId(x.id) ? x.id : uid(), meaning: x.meaning || '', updatedAt: now });
+      });
+      saveVocab(); renderList(); buildQueue(); renderStudy();
+      alert(`นำเข้าแล้ว ${arr.length} รายการ`);
+    } catch { alert('ไฟล์ไม่ถูกต้อง'); }
+    e.target.value = '';
+  });
+  $('#btnClear').onclick = () => {
+    if (!confirm('ลบคำศัพท์ทั้งหมด? (ถ้าล็อกอินอยู่ จะถูกลบในคลาวด์ด้วย)')) return;
+    const now = Date.now();
+    vocab.forEach(v => { v.deleted = true; v.updatedAt = now; });
+    saveVocab(); renderList(); buildQueue(); renderStudy();
+  };
+
+  /* ---------- แท็บ ---------- */
+  document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === b));
+    ['study', 'words', 'settings'].forEach(t => $('#tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
+    if (b.dataset.tab === 'words') renderList();
+  }));
+
+  /* ---------- ส่วนเชื่อมกับ Firebase ---------- */
+  // ให้โมดูล Firebase เรียกใช้
+  window.jpfcGetPayload = () => JSON.parse(JSON.stringify({ vocab, settings }));   // ตัด undefined ออก
+
+  window.jpfcApplyCloud = (data) => {
+    if (!data) return;
+    const map = new Map();
+    [...vocab, ...(data.vocab || [])].forEach(v => {
+      const o = map.get(v.id);
+      if (!o || (v.updatedAt || 0) > (o.updatedAt || 0)) map.set(v.id, v);
+    });
+    vocab = [...map.values()];
+    if (data.settings && (data.settings.updatedAt || 0) > (settings.updatedAt || 0)) {
+      settings = Object.assign(settings, data.settings);
+      $('#furiQ').checked = !!settings.furiQ;
+      $('#furiA').checked = !!settings.furiA;
+      $('#studyAll').checked = !!settings.studyAll;
+    }
+    saveVocab(true); saveSettings(true);   // silent: ไม่ trigger ซิงก์ซ้ำ
+    renderList(); buildQueue(); renderStudy();
+  };
+
+  // อัปเดต UI บัญชีผู้ใช้
+  window.addEventListener('fb-auth', (e) => {
+    const u = e.detail;   // {name, email, photo} หรือ null
+    if (u) {
+      $('#btnLogin').style.display = 'none';
+      $('#userInfo').style.display = 'flex';
+      $('#userName').textContent = u.name || u.email || '';
+      $('#userPhoto').src = u.photo || '';
+    } else {
+      $('#btnLogin').style.display = '';
+      $('#userInfo').style.display = 'none';
+      $('#userPhoto').src = '';
+      $('#syncStatus').textContent = 'โหมดออฟไลน์ (ยังไม่ล็อกอิน)';
+    }
+  });
+
+  buildQueue();
+  renderStudy();
+  renderList();
 })();
 </script>
 
+<!-- =========================================================
+     ส่วนที่ 2: Firebase (module)
+     ========================================================= -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc }
+import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+         doc, getDoc, setDoc, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+/* ★★★ แก้ค่าตรงนี้ด้วยค่าจาก Firebase Console > Project settings > Your apps ★★★ */
 const firebaseConfig = {
   apiKey: "AIzaSyAkO7ixGKs_k8eF_zkbMMwnbpOrx4zIYgU",
   authDomain: "nihongo-flashcard-b6f8b.firebaseapp.com",
@@ -860,99 +453,93 @@ const firebaseConfig = {
   appId: "1:82809981117:web:eabaea3c0fd23612f78fd4"
 };
 
-// ⚠️ เปลี่ยนเป็นชื่อ key ที่แอปเดิมใช้เก็บข้อมูลใน localStorage
-const STORAGE_KEY  = "REPLACE_WITH_YOUR_KEY";
-const LOCAL_TS_KEY = STORAGE_KEY + "_cloudUpdatedAt";
+const statusEl = document.getElementById('syncStatus');
+const setStatus = (t) => { statusEl.textContent = t; };
 
-const app  = initializeApp(firebaseConfig);
+const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db   = getFirestore(app);
-let currentUser = null;
-let saveTimer = null;
+let db;
+try {
+  // เปิดแคชออฟไลน์ของ Firestore
+  db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+} catch (e) {
+  db = getFirestore(app);
+}
 
-const dataRef = () => doc(db, "users", currentUser.uid, "data", "main");
+const provider = new GoogleAuthProvider();
+const dataRef = (u) => doc(db, 'users', u.uid, 'data', 'main');   // users/{uid}/data/main
 
-// ---------- Login / Logout ----------
+/* ---------- Login / Logout ---------- */
 window.fbLogin = async () => {
+  if (firebaseConfig.apiKey.startsWith('YOUR_')) {
+    alert('ยังไม่ได้ใส่ firebaseConfig ใน index.html');
+    return;
+  }
   try {
-    await signInWithPopup(auth, new GoogleAuthProvider());
+    await signInWithPopup(auth, provider);
   } catch (e) {
     console.error(e);
-    alert("ล็อกอินไม่สำเร็จ: " + (e.code || e.message));
+    if (e.code === 'auth/unauthorized-domain') alert('โดเมนนี้ยังไม่ได้เพิ่มใน Authorized domains ของ Firebase');
+    else if (e.code === 'auth/popup-blocked') alert('เบราว์เซอร์บล็อก popup กรุณาอนุญาตแล้วลองใหม่');
+    else if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') alert('ล็อกอินไม่สำเร็จ: ' + e.code);
   }
 };
-window.fbLogout = () => signOut(auth);
+window.fbLogout = async () => {
+  try { await signOut(auth); } catch (e) { console.error(e); }
+};
 
-// ---------- อัปโหลดขึ้นคลาวด์ ----------
-async function pushToCloud() {
-  if (!currentUser) return;
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw) return;
-  const ts = Date.now();
+/* ---------- บันทึกขึ้นคลาวด์ (debounce) ---------- */
+let timer = null, pending = false;
+
+async function pushNow() {
+  const u = auth.currentUser;
+  if (!u) return;
+  clearTimeout(timer); timer = null; pending = false;
   try {
-    await setDoc(dataRef(), { json: raw, updatedAt: ts });
-    localStorage.setItem(LOCAL_TS_KEY, String(ts));
+    setStatus('☁️ กำลังซิงก์...');
+    await setDoc(dataRef(u), { ...window.jpfcGetPayload(), updatedAt: serverTimestamp() });
+    setStatus('☁️ ซิงก์แล้ว ' + new Date().toLocaleTimeString('th-TH'));
   } catch (e) {
-    console.warn("sync ไม่สำเร็จ (อาจออฟไลน์)", e);
+    console.error(e);
+    setStatus('⚠️ ซิงก์ไม่สำเร็จ: ' + (e.code || e.message));
   }
 }
 
-// เรียกฟังก์ชันนี้ทุกครั้งหลังแอปบันทึกลง localStorage (หน่วง 2.5 วินาที)
 window.fbScheduleSave = () => {
-  if (!currentUser) return;
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(pushToCloud, 2500);
+  if (!auth.currentUser) return;      // ยังไม่ล็อกอิน = เก็บใน localStorage อย่างเดียว
+  pending = true;
+  setStatus('☁️ รอซิงก์...');
+  clearTimeout(timer);
+  timer = setTimeout(pushNow, 1500);
 };
 
-// ---------- ดึงจากคลาวด์ตอนล็อกอิน ----------
-async function syncOnLogin() {
-  try {
-    const snap = await getDoc(dataRef());
-    const localRaw = localStorage.getItem(STORAGE_KEY);
-    const localTs  = Number(localStorage.getItem(LOCAL_TS_KEY) || 0);
+// ถ้าปิดแท็บ/สลับแอป ให้รีบส่งที่ค้างอยู่
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && pending) pushNow();
+});
 
-    if (!snap.exists()) {            // คลาวด์ยังว่าง → อัปข้อมูลในเครื่องขึ้นไป
-      await pushToCloud();
-      return;
-    }
-    const cloud = snap.data();
-    if (!localRaw) {                 // เครื่องนี้ยังไม่มีข้อมูล → ใช้ของคลาวด์
-      applyCloud(cloud);
-      return;
-    }
-    if (localRaw === cloud.json) {   // เหมือนกันแล้ว
-      localStorage.setItem(LOCAL_TS_KEY, String(cloud.updatedAt));
-      return;
-    }
-    if (cloud.updatedAt > localTs) { // คลาวด์ใหม่กว่า → ถามผู้ใช้
-      const useCloud = confirm(
-        "พบข้อมูลบนคลาวด์ที่ต่างจากในเครื่อง\n\nOK = ใช้ข้อมูลบนคลาวด์\nCancel = ใช้ข้อมูลในเครื่อง (แล้วทับคลาวด์)"
-      );
-      if (useCloud) applyCloud(cloud); else await pushToCloud();
-    } else {
-      await pushToCloud();           // ในเครื่องใหม่กว่า → อัปขึ้นคลาวด์
-    }
+/* ---------- ดึงข้อมูลตอนล็อกอิน แล้วรวมกับ localStorage ---------- */
+async function syncOnLogin() {
+  const u = auth.currentUser;
+  if (!u) return;
+  try {
+    setStatus('☁️ กำลังดึงข้อมูล...');
+    const snap = await getDoc(dataRef(u));
+    if (snap.exists()) window.jpfcApplyCloud(snap.data());   // merge: ยึดรายการที่ updatedAt ใหม่กว่า
+    await pushNow();                                          // ส่งผลลัพธ์ที่รวมแล้วกลับขึ้นไป
   } catch (e) {
-    console.warn("โหลดจากคลาวด์ไม่ได้ ใช้ข้อมูลในเครื่องต่อ", e);
+    console.error(e);
+    setStatus('⚠️ ดึงข้อมูลไม่สำเร็จ: ' + (e.code || e.message));
   }
 }
 
-function applyCloud(cloud) {
-  localStorage.setItem(STORAGE_KEY, cloud.json);
-  localStorage.setItem(LOCAL_TS_KEY, String(cloud.updatedAt));
-  location.reload();   // รีโหลดให้แอปอ่านข้อมูลใหม่
-}
-
-// ---------- สถานะผู้ใช้ ----------
-onAuthStateChanged(auth, async (user) => {
-  currentUser = user;
-  // ส่งข้อมูลผู้ใช้ให้ UI เอาไปแสดงผล (null = ยังไม่ล็อกอิน)
-  window.dispatchEvent(new CustomEvent("fb-auth", {
+/* ---------- สถานะผู้ใช้ ---------- */
+onAuthStateChanged(auth, (user) => {
+  window.dispatchEvent(new CustomEvent('fb-auth', {
     detail: user ? { name: user.displayName, email: user.email, photo: user.photoURL } : null
   }));
-  if (user) await syncOnLogin();
+  if (user) syncOnLogin();
 });
 </script>
-
 </body>
 </html>
